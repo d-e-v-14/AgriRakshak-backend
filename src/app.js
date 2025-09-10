@@ -6,10 +6,17 @@ import session from "express-session";
 import cookieParser from "cookie-parser";
 import authRoutes from "./routes/authRoutes.js";
 import "./config/passport.js";
+import cors from "cors";
+
 
 dotenv.config();
 const app = express();
-
+app.use(
+  cors({
+    origin: "http://localhost:5173", 
+    credentials: true,              
+  })
+);
 app.use(express.json());
 app.use(cookieParser());
 app.use(
