@@ -17,7 +17,7 @@ const app = express();
 app.use(
   cors({
     origin: "http://localhost:5173", 
-    credentials: true,              
+    credentials: true,
   })
 );
 app.use(express.json());
@@ -33,17 +33,20 @@ app.use(
 app.use(passport.initialize());
 app.use(passport.session());
 
+
 app.use("/auth", authRoutes);
-app.use("/ml", mlRoutes);
+app.use("/ml", mlRoutes); 
 
-mongoose.connect(process.env.MONGO_URI, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-  serverSelectionTimeoutMS: 10000, // 10 seconds
-})
-.then(() => console.log("MongoDB Connected"))
-.catch(err => console.error("MongoDB connection error:", err));
+mongoose
+  .connect(process.env.MONGO_URI, {
+    useNewUrlParser: true,
+    useUnifiedTopology: true,
+    serverSelectionTimeoutMS: 10000, 
+  })
+  .then(() => console.log("MongoDB Connected"))
+  .catch((err) => console.error("MongoDB connection error:", err));
 
-app.listen(process.env.PORT, () =>
-  console.log(`Server running on http://localhost:${process.env.PORT}`)
-);
+
+app.listen(process.env.PORT, () => {
+  console.log(`🚀 Server running at http://localhost:${process.env.PORT}`);
+});
