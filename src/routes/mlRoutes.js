@@ -23,6 +23,48 @@ router.post("/predict", upload.single("file"), async (req, res) => {
     res.status(500).json({ error: "Error communicating with ML model" });
   }
 });
+router.get("/commodities", async (req, res) => {
+  try {
+    const response = await axios.get("http://localhost:8001/commodities", { timeout: 10000 });
+    res.json(response.data);
+  } catch (err) {
+    console.error("Error fetching commodities:", err.message);
+    res.status(500).json({ error: "Error communicating with Market Price API" });
+  }
+});
+
+router.get("/forecast", async (req, res) => {
+  const { commodity, market, days } = req.query;
+
+  if (!commodity || !market) {
+    return res.status(400).json({ error: "Commodity and market are required" });
+  }
+
+  const forecastDays = days ? parseInt(days, 10) : 30;
+  if (isNaN(forecastDays) || forecastDays < 7 || forecastDays > 90) {
+    return res.status(400).json({ error: "Days must be a number between 7 and 90" });
+  }
+
+  try {
+    const response = await axios.get("http://localhost:8001/forecast", {
+      params: {
+        commodity: commodity.trim(),
+        market: market.trim(),
+        days: forecastDays
+      },
+      paramsSerializer: params =>
+        Object.entries(params)
+              .map(([key, val]) => `${encodeURIComponent(key)}=${encodeURIComponent(val)}`)
+              .join("&"),
+      timeout: 15000,
+    });
+
+    res.send(response.data); 
+  } catch (err) {
+    console.error("Error fetching forecast:", err.message);
+    res.status(500).json({ error: "Error communicating with Market Price API" });
+  }
+});
 
 // Silo route
 router.get("/silos", async (req, res) => {

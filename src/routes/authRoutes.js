@@ -35,12 +35,13 @@ router.get("/profile", (req, res) => {
 });
 
 //logging out
-router.get("/logout", (req, res) => {
+router.get("/logout", (req, res, next) => {
   req.logout(err => {
-    if (err) return res.status(500).json({ message: "Error logging out" });
+    if (err) return next(err);
+
     req.session.destroy(() => {
       res.clearCookie("connect.sid");
-      res.json({ message: "Logged out successfully" });
+      res.redirect("http://localhost:5173/login"); // Redirect to your login page
     });
   });
 });
